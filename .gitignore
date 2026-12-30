@@ -1,0 +1,39 @@
+# Python packaging and caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+catboost_info/
+
+# Virtual environments and notebooks
+.venv/
+.ipynb_checkpoints/
+
+# Generated analysis outputs (created automatically at runtime)
+/results/
+
+# Confidential and commercially licensed local data
+# These root-level directories must never be committed. The anchored patterns
+# deliberately do not exclude src/lc_qspr/data/ or examples/data/.
+/data/
+/paper/
+
+# Local tools and operating-system files
+.DS_Store
+.Rhistory
+
+# Local research notes and agent files
+/references/
+/research/
+/.claude/
+/.codex/
+/.serena/
+**/.codex_work/
+**/AGENTS.md
+**/agents.md
+CLAUDE.md
+GEMINI.md
+**/HANDOFF.md
+desktop.ini
