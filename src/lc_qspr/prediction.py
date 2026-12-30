@@ -72,9 +72,9 @@ class CatBoostPredictor:
         features = descriptors.loc[:, self.descriptor_names]
         phase_probabilities = np.asarray(self.phase_model.predict_proba(features))
         temperatures = np.asarray(self.temperature_model.predict(features))
-        if phase_probabilities.shape[1] != len(CHIRAL_PHASE_TYPES):
+        if phase_probabilities.ndim != 2 or phase_probabilities.shape[1] != len(CHIRAL_PHASE_TYPES):
             raise RuntimeError("The phase model output does not match the package vocabulary.")
-        if temperatures.shape[1] != len(TEMPERATURE_TARGETS):
+        if temperatures.ndim != 2 or temperatures.shape[1] != len(TEMPERATURE_TARGETS):
             raise RuntimeError("The temperature model output does not match the package vocabulary.")
 
         result = pd.DataFrame({"SMILES": smiles})

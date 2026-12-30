@@ -961,6 +961,10 @@ def predict_gnn_loader(
         batch = batch.to(device)
         outputs = model(batch)
         if mode in {"classification", "both"}:
+            if not outputs or outputs[0].ndim != 2 or outputs[0].shape[1] != len(class_masks[0]):
+                raise ValueError(
+                    "The GNN classification head output width does not match the expected targets."
+                )
             for target_index, (target, mask) in enumerate(zip(phase_targets, class_masks)):
                 probability = outputs[0][:, mask].softmax(dim=1)
                 prediction = probability.argmax(dim=1)
@@ -971,6 +975,10 @@ def predict_gnn_loader(
                     append(f"true_{target}", batch.z[:, target_index].cpu().numpy())
         if mode in {"regression", "both"}:
             output_index = 0 if mode == "regression" else 1
+            if len(outputs) <= output_index or outputs[output_index].ndim != 2 or outputs[output_index].shape[1] != len(temperature_targets):
+                raise ValueError(
+                    "The GNN regression head output width does not match the expected targets."
+                )
             for target_index, target in enumerate(temperature_targets):
                 prediction = outputs[output_index][:, target_index]
                 append(f"pred_{target}", prediction.cpu().numpy())
@@ -1154,7 +1162,7 @@ def train_gnn_cross_validation(
 
 def predict_gnn_smiles(
     smiles: Sequence[str],
-    checkpoint: str | Path,
+    checkpoint: str | Path | GNN,
     *,
     phase_targets: Sequence[str] = tuple(f"{phase}type" for phase in CHIRAL_PHASE_TYPES),
     temperature_targets: Sequence[str] = TEMPERATURE_TARGETS,
@@ -1164,11 +1172,14 @@ def predict_gnn_smiles(
     batch_size: int = 128,
     device: str | torch.device | None = None,
 ) -> pd.DataFrame:
-    """Run a distributed or user-trained joint GNN checkpoint from SMILES."""
+    """Run a distributed, user-trained or already-loaded joint GNN model from SMILES."""
     device = torch.device(
         device or ("cuda" if torch.cuda.is_available() else "cpu")
     )
-    model = load_gnn(checkpoint, map_location=device).to(device)
+    if isinstance(checkpoint, GNN):
+        model = checkpoint.to(device)
+    else:
+        model = load_gnn(checkpoint, map_location=device).to(device)
     classification = pd.DataFrame(
         np.zeros((len(smiles), len(phase_targets)), dtype=int),
         columns=list(phase_targets),

@@ -110,10 +110,10 @@ python -m streamlit run demo/streamlit_app.py
 ```
 
 1. Paste a **Reference SMILES** and select **Load reference**, or start with the supplied 5CB structure. [5CB in PubChem](https://pubchem.ncbi.nlm.nih.gov/compound/92319)
-2. In the sketch, choose an element and click the atom to replace, or use the bond and eraser tools to change a side chain. Predictions update as you edit. The 5CB–8CB buttons also let you explore a homologous series one methylene group at a time.
-3. Switch between **GATv2 GNN** and **CatBoost** to see the selected model's predictions for both structures. The signed melting and clearing temperature differences are the edited structure minus the reference, in °C. **Use edited structure as reference** starts another comparison from that molecule.
+2. In the sketch, choose an element and click the atom to replace, or drag a bond from a chain end to extend it. Predictions update automatically for the last valid structure exported by the editor. Use the **5CB–8CB** buttons to step along a homologous series, or open **More examples** to load other liquid-crystal families (Schiff base, chiral cyanobiphenyl dopant, alkoxybiphenyl, aromatic ester and 3,4-difluoroterphenyl).
+3. Switch between **GATv2 GNN** and **CatBoost** to compare predictions for both structures. Each card shows a grouped phase sequence with interactive tooltips, a shared-axis temperature bar in °C, melting and clearing temperatures (with signed edited − reference shifts) and the `Clearing − Melting` span (labelled as a mesophase range only when at least one mesophase is predicted and `Clearing > Melting`). Hover over or focus any phase badge for physical descriptions and exact values, open **Phase guide** in the header for the full glossary of all 17 liquid-crystal symbols, or expand **Phase probabilities across all 17 targets** to inspect model probabilities. **Use edited structure as reference** starts another comparison from the depicted structure.
 
-In **Batch predictions**, upload a UTF-8 CSV with a `SMILES` column and an optional `ID`, or a `.smi` or `.txt` file with one SMILES per line (up to 2 MB). A name after a SMILES in a `.smi` file is kept as its ID. Select **Predict list**, then **Download results (CSV)**. Each input row keeps its position and identifier, including duplicates. The CSV gives the model, predicted phase sequence, melting and clearing temperatures in °C, and an error message for any invalid structure.
+In **Batch predictions**, upload a comma-separated UTF-8 CSV with a `SMILES` column and an optional `ID` (blank CSV lines are ignored as separators), or a `.smi` or `.txt` file with one SMILES per line (up to 2 MB), or click **Load sample batch** to try five example molecules without uploading a file. A name after a SMILES in a `.smi` file is kept as its ID. Select **Predict list** to review the summary strip and interactive table (with column-header tooltips), then **Download results (CSV)**. Each input row keeps its position and identifier, including duplicates. The CSV gives the model, predicted phase sequence, melting and clearing temperatures in °C, and an error message for any invalid structure.
 
 The demo uses the distributed models in `models/`. To use compatible checkpoints, set `LC_QSPR_MODEL_DIR` or set individual paths with `LC_QSPR_GNN_MODEL`, `LC_QSPR_PHASE_MODEL` and `LC_QSPR_TEMPERATURE_MODEL`.
 
@@ -153,8 +153,8 @@ smiles_list = [
 cb_pred = predict_smiles(smiles_list)
 print(cb_pred[["SMILES", "predicted_phase_sequence"]])
 
-# GNN prediction (uses bundled GATv2Conv checkpoint by default)
-gnn_pred = predict_gnn_smiles(smiles_list)
+# GNN prediction (uses bundled GATv2Conv checkpoint)
+gnn_pred = predict_gnn_smiles(smiles_list, "models/GATv2Conv_phase_temp_cv0.pt")
 print(gnn_pred[["SMILES", "predicted_phase_sequence"]])
 ```
 
@@ -169,7 +169,7 @@ custom_cb = predict_smiles(
 
 custom_gnn = predict_gnn_smiles(
     smiles_list,
-    model_path="results/my_run/GNN_joint_cv0.pt",
+    checkpoint="results/my_run/GNN_joint_cv0.pt",
 )
 ```
 

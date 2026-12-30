@@ -1,50 +1,660 @@
 .stMainBlockContainer {
-    max-width: 85rem;
-    padding: 3.5rem 2.5rem 3rem;
+    max-width: 88rem;
+    padding: 3.1rem 2.25rem 3rem;
 }
 
 .stMain h1 {
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
     line-height: 1.12;
+    margin-bottom: 0.15rem;
 }
 
 .st-key-smiles_form {
-    padding-block: 0.65rem 1rem;
-    border-bottom: 1px solid var(--st-border-color);
+    padding-block: 0.55rem 0.95rem;
+    border-bottom: 1px solid #cedcda;
 }
 
 .st-key-reference_input input {
-    font-family: ui-monospace, monospace;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Cards: keep overflow visible so hover tooltips are never clipped */
+.st-key-edited_prediction,
+.st-key-reference_prediction,
+.st-key-edited_prediction > div,
+.st-key-reference_prediction > div {
+    overflow: visible;
 }
 
 .st-key-edited_prediction,
 .st-key-reference_prediction {
     background: var(--st-background-color);
+    border-color: #cedcda;
 }
 
 .st-key-edited_prediction {
     border-top: 3px solid #21746b;
 }
 
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    margin-bottom: 0.15rem;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--st-text-color);
+}
+
+.card-badges {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.card-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    color: #365054;
+    background: #e9f0ef;
+}
+
+.card-badge-accent {
+    color: #164d47;
+    background: #d9eee8;
+}
+
+.card-meta {
+    font-size: 0.78rem;
+    color: #546e72;
+}
+
+/* Accessible pure-CSS tooltips (display:none prevents hidden-box overflow) */
+[data-tooltip] {
+    position: relative;
+    cursor: help;
+}
+
+[data-tooltip]::after {
+    content: attr(data-tooltip);
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.42rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: min(17.5rem, 75vw);
+    padding: 0.44rem 0.62rem;
+    border-radius: 0.4rem;
+    background: #1b3135;
+    color: #f6fbfa;
+    font-size: 0.76rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 8px 22px rgba(15, 32, 36, 0.24);
+    pointer-events: none;
+    z-index: 60;
+}
+
+[data-tooltip-align="left"]::after {
+    left: 0;
+    transform: none;
+}
+
+[data-tooltip-align="right"]::after {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+    display: block;
+}
+
+[data-tooltip]:focus-visible {
+    outline: 2px solid #21746b;
+    outline-offset: 2px;
+    border-radius: 0.35rem;
+}
+
+/* Phase category colour palette */
+.phase {
+    display: inline-block;
+    padding: 0.08rem 0.42rem;
+    border-radius: 0.28rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.phase-solid {
+    color: #36454d;
+    background: #e3eaee;
+}
+
+.phase-nematic {
+    color: #164d47;
+    background: #d8ede6;
+}
+
+.phase-smectic {
+    color: #1e4268;
+    background: #dce8f5;
+}
+
+.phase-discotic {
+    color: #5a3c12;
+    background: #f5e6c8;
+}
+
+.phase-blue {
+    color: #3f2869;
+    background: #e7def7;
+}
+
+.phase-isotropic {
+    color: #6b4b17;
+    background: #f6e7c9;
+}
+
+/* Grouped interactive phase sequence */
 .phase-sequence {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.48rem;
-    font-size: 1rem;
+    align-items: center;
+    gap: 0.35rem 0.32rem;
+    font-size: 0.94rem;
     font-variant-numeric: tabular-nums;
-    line-height: 1.65;
+    line-height: 1.5;
+    padding: 0.35rem 0 0.25rem;
 }
 
-.phase-sequence .phase {
-    padding-inline: 0.42rem;
-    border-radius: 0.28rem;
+.phase-group {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.32rem;
+    padding: 0.16rem 0.36rem;
+    border: 1px solid #d5e2df;
+    border-radius: 0.4rem;
+    background: #f9fcfb;
+}
+
+.phase-group:hover {
+    border-color: #21746b;
+    background: #f0f8f6;
+}
+
+.phase-group .temp {
+    color: #314b4f;
+    font-size: 0.86rem;
+    white-space: nowrap;
+}
+
+.phase-arrow {
+    color: #546e72;
+    font-size: 0.9rem;
+    user-select: none;
+}
+
+/* Shared-axis horizontal temperature bar */
+.temp-bar-wrap {
+    margin: 0.55rem 0 0.45rem;
+}
+
+.temp-track {
+    position: relative;
+    height: 0.82rem;
+    border-radius: 999px;
+    background: #edf3f1;
+    border: 1px solid #d6e3e0;
+}
+
+.temp-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.zone-solid {
+    background: #cad5db;
+    border-top-left-radius: 999px;
+    border-bottom-left-radius: 999px;
+}
+
+.zone-isotropic {
+    background: #eed3a0;
+    border-top-right-radius: 999px;
+    border-bottom-right-radius: 999px;
+}
+
+.zone-mesophase {
+    box-shadow: inset 0 0 0 1px rgba(22, 77, 71, 0.25);
+}
+
+.zone-nematic {
+    background: #4ca393;
+}
+
+.zone-smectic {
+    background: #4b7fb3;
+}
+
+.zone-discotic {
+    background: #c78b36;
+}
+
+.zone-blue {
+    background: #7657b8;
+}
+
+/* Use margin-left rather than transform so marker tooltips are not trapped
+   inside a separate stacking context below neighbouring elements. */
+.temp-marker {
+    position: absolute;
+    top: -0.22rem;
+    bottom: -0.22rem;
+    width: 12px;
+    margin-left: -6px;
+}
+
+.temp-marker::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2.5px;
+    margin-left: -1.25px;
+    border-radius: 2px;
+}
+
+.temp-marker:hover {
+    z-index: 61;
+}
+
+.marker-melting::before {
+    background: #2e4048;
+}
+
+.marker-clearing::before {
+    background: #a45b0b;
+}
+
+.temp-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.22rem;
+    font-size: 0.72rem;
+    color: #546e72;
+    font-variant-numeric: tabular-nums;
+}
+
+.temp-bar-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.12rem;
+    font-size: 0.72rem;
+    color: #546e72;
+}
+
+.temp-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    margin-left: 0.2rem;
+}
+
+.marker-dot-m {
+    background: #2e4048;
+    margin-left: 0;
+}
+
+.marker-dot-c {
+    background: #a45b0b;
+}
+
+.temp-note {
+    font-size: 0.72rem;
+    color: #8a5610;
+    background: #fdf3e2;
+    padding: 0.06rem 0.4rem;
+    border-radius: 999px;
+    border: 1px solid #ecd5ab;
+}
+
+/* Mesophase range row inside Edited card */
+.window-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+    margin-top: 0.3rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 0.4rem;
+    background: #f2f7f5;
+    border: 1px solid #dbe7e4;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.window-label {
+    color: #425d61;
+}
+
+.window-value {
+    font-weight: 700;
+    color: #1f3c3e;
+}
+
+.window-delta {
+    font-weight: 500;
+    color: #4c686b;
+}
+
+/* Reference 3-column HTML summary strip */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.4rem;
+    background: #f6faf9;
+    border: 1px solid #dfeae7;
+}
+
+.summary-label {
+    font-size: 0.74rem;
+    color: #546e72;
+}
+
+.summary-value {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #1d363a;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Molecular properties strip */
+.mol-props {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.45rem 0 0.55rem;
+}
+
+.prop-pill {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.56rem;
+    border-radius: 999px;
+    background: #f1f6f5;
+    border: 1px solid #d7e4e1;
+    color: #2c474b;
+    font-variant-numeric: tabular-nums;
+}
+
+.prop-chiral {
+    background: #eef5fc;
+    border-color: #c6dcef;
+    color: #1f486e;
+}
+
+.prop-delta {
+    color: #4c686b;
+    font-weight: 500;
+}
+
+/* 17-target phase probability table */
+.prob-table-wrap {
+    overflow: visible;
+}
+
+.prob-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.prob-table th {
+    text-align: left;
+    font-weight: 600;
+    color: #486367;
+    padding: 0.35rem 0.4rem;
+    border-bottom: 1px solid #cedcda;
+    white-space: nowrap;
+}
+
+.prob-table th.num-col,
+.prob-table th.status-col {
+    text-align: right;
+}
+
+.prob-table td {
+    padding: 0.28rem 0.4rem;
+    border-bottom: 1px solid #edf3f1;
+    vertical-align: middle;
+}
+
+.prob-row-active {
+    background: #f4faf8;
+}
+
+/* Flip tooltips upwards on the final rows so they never clip at the bottom. */
+.prob-row-last [data-tooltip]::after {
+    top: auto;
+    bottom: calc(100% + 0.42rem);
+}
+
+.prob-table .phase-col {
+    width: 3.1rem;
+}
+
+.prob-table .name-col {
+    white-space: nowrap;
+    color: #264044;
+}
+
+.prob-table .bar-col {
+    width: 32%;
+    min-width: 5.5rem;
+}
+
+.prob-table .num-col {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.prob-table .status-col {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.prob-track {
+    width: 100%;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: #e9f0ee;
+    overflow: hidden;
+}
+
+.prob-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.fill-nematic {
+    background: #2f8b7d;
+}
+
+.fill-smectic {
+    background: #3d72a6;
+}
+
+.fill-discotic {
+    background: #b97d29;
+}
+
+.fill-blue {
+    background: #6f4fb3;
+}
+
+.status-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.1rem 0.42rem;
+    border-radius: 999px;
+}
+
+.status-active {
     color: #164d47;
-    background: #dfefeb;
+    background: #d8ede6;
+}
+
+.status-secondary {
+    color: #6b4b17;
+    background: #f6e7c9;
+}
+
+.status-muted {
+    color: #546e72;
+}
+
+.delta-pos {
+    color: #19685d;
+    font-weight: 600;
+}
+
+.delta-neg {
+    color: #9e471b;
+    font-weight: 600;
+}
+
+.delta-flat {
+    color: #546e72;
+}
+
+.prob-caption {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    color: #546e72;
+}
+
+/* Header Phase guide popover */
+.guide-body {
+    max-width: 30rem;
+    max-height: 28rem;
+    overflow-y: auto;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: #22393d;
+}
+
+.guide-note {
+    margin: 0.25rem 0 0.55rem;
+    color: #3d575b;
+}
+
+.guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+}
+
+.guide-table th {
+    text-align: left;
+    padding: 0.28rem 0.35rem;
+    border-bottom: 1px solid #cedcda;
+    color: #486367;
+}
+
+.guide-table td {
+    padding: 0.28rem 0.35rem;
+    border-bottom: 1px solid #edf3f1;
+    vertical-align: top;
+}
+
+/* Batch summary strip */
+.batch-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin: 0.65rem 0 0.5rem;
+}
+
+.batch-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 0.45rem;
+    background: #f5f9f8;
+    border: 1px solid #d7e4e1;
+}
+
+.batch-stat-error {
+    background: #fdf4ee;
+    border-color: #ecc9b2;
+}
+
+.stat-label {
+    font-size: 0.74rem;
+    color: #546e72;
+}
+
+.stat-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1c363a;
+    font-variant-numeric: tabular-nums;
+}
+
+.batch-note {
+    margin: 0.2rem 0 0.35rem;
+    font-size: 0.78rem;
+    color: #6b4b17;
 }
 
 @media (max-width: 700px) {
     .stMainBlockContainer {
-        padding: 3.5rem 1rem 2rem;
+        padding: 3rem 1rem 2rem;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .batch-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .prob-table-wrap {
+        overflow-x: auto;
     }
 }

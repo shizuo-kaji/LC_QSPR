@@ -25,11 +25,20 @@ def read_smiles_list(filename: str, contents: bytes) -> pd.DataFrame:
     if suffix == ".csv":
         table = pd.read_csv(StringIO(text), header=None, dtype=str, keep_default_na=False)
         headers = table.iloc[0].str.strip().str.casefold().tolist()
+        if headers.count("smiles") > 1:
+            raise ValueError("A CSV needs exactly one column named SMILES.")
         if headers.count("smiles") == 1:
+            if headers.count("id") > 1:
+                raise ValueError("A CSV needs at most one column named ID.")
             result = pd.DataFrame({"SMILES": table.iloc[1:, headers.index("smiles")]})
             if "id" in headers:
                 result.insert(0, "ID", table.iloc[1:, headers.index("id")])
         elif table.shape[1] == 1:
+            first_cell = headers[0]
+            if (";" in first_cell or "\t" in first_cell) and "smiles" in first_cell:
+                raise ValueError(
+                    "This file is not comma-separated. Save it as a comma-separated CSV."
+                )
             result = table.set_axis(["SMILES"], axis="columns")
         else:
             raise ValueError("A CSV with multiple columns needs one column named SMILES.")
@@ -37,11 +46,40 @@ def read_smiles_list(filename: str, contents: bytes) -> pd.DataFrame:
         lines = [line.strip() for line in text.splitlines() if line.strip()]
         result = pd.DataFrame({"SMILES": lines})
         if suffix == ".smi":
-            # In named SMILES files, a CXSMILES block belongs to the structure.
-            fields = result["SMILES"].str.extract(r"^(\S+(?:\s+\|[^|]*\|)?)(?:\s+(.+))?$")
-            result["SMILES"] = fields[0]
-            if fields[1].notna().any():
-                result.insert(0, "ID", fields[1].fillna(""))
+            # In named SMILES files, preserve complete CXSMILES blocks (`|...|`).
+            # If a field starts with `|` without a valid closing delimiter and boundary,
+            # retain it in SMILES so validation flags the malformed line explicitly.
+            parsed_smiles: list[str] = []
+            parsed_ids: list[str] = []
+            has_any_id = False
+            for line in lines:
+                parts = line.split(None, 1)
+                if len(parts) == 1:
+                    parsed_smiles.append(parts[0])
+                    parsed_ids.append("")
+                    continue
+                base, rest = parts
+                if rest.startswith("|"):
+                    closing = rest.find("|", 1)
+                    if closing == -1 or (
+                        closing + 1 < len(rest) and not rest[closing + 1].isspace()
+                    ):
+                        parsed_smiles.append(line)
+                        parsed_ids.append("")
+                        continue
+                    cx_block = rest[: closing + 1]
+                    remainder = rest[closing + 1 :].strip()
+                    parsed_smiles.append(f"{base} {cx_block}")
+                    parsed_ids.append(remainder)
+                    if remainder:
+                        has_any_id = True
+                else:
+                    parsed_smiles.append(base)
+                    parsed_ids.append(rest)
+                    has_any_id = True
+            result = pd.DataFrame({"SMILES": parsed_smiles})
+            if has_any_id:
+                result.insert(0, "ID", parsed_ids)
     else:
         raise ValueError("Choose a CSV, SMI or TXT file.")
 
