@@ -1,8 +1,12 @@
 """Interactive liquid-crystal structure editing and phase prediction."""
 
+import importlib
 import math
 import os
 import re
+import sys
+import threading
+import types
 from functools import partial
 from html import escape
 from pathlib import Path
@@ -11,6 +15,66 @@ import pandas as pd
 import streamlit as st
 from rdkit import Chem
 from streamlit_ketcher_editor import st_ketcher
+
+APP_DIR = Path(__file__).resolve().parent
+SOURCE_DIR = APP_DIR.parent / "src"
+if str(SOURCE_DIR) not in sys.path:
+    sys.path.insert(0, str(SOURCE_DIR))
+# Streamlit watches imported modules outside the entry point's directory via PYTHONPATH.
+python_path = os.environ.get("PYTHONPATH", "")
+if str(SOURCE_DIR) not in python_path.split(os.pathsep):
+    os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, (str(SOURCE_DIR), python_path)))
+
+_RELOAD_STATE = sys.modules.setdefault(
+    "_lc_qspr_reload_state",
+    types.SimpleNamespace(lock=threading.Lock(), signature=None),
+)
+_REQUIRED_SUBMODULES = (
+    "lc_qspr",
+    "lc_qspr.constants",
+    "lc_qspr.structures",
+    "lc_qspr.phases",
+    "lc_qspr.resources",
+    "lc_qspr.descriptors",
+    "lc_qspr.prediction",
+    "lc_qspr.batch",
+    "lc_qspr.analogues",
+)
+
+
+def _sync_local_package() -> None:
+    """Reload local ``lc_qspr`` modules when on-disk sources change across pulls."""
+    package_dir = SOURCE_DIR / "lc_qspr"
+    if not package_dir.is_dir():
+        return
+    signature = tuple(
+        (str(path), path.stat().st_mtime_ns)
+        for path in sorted(package_dir.rglob("*.py"))
+    )
+    if (
+        _RELOAD_STATE.signature == signature
+        and all(name in sys.modules for name in _REQUIRED_SUBMODULES)
+    ):
+        return
+    with _RELOAD_STATE.lock:
+        if (
+            _RELOAD_STATE.signature == signature
+            and all(name in sys.modules for name in _REQUIRED_SUBMODULES)
+        ):
+            return
+        for name in [
+            key
+            for key in list(sys.modules)
+            if key == "lc_qspr" or key.startswith("lc_qspr.")
+        ]:
+            sys.modules.pop(name, None)
+        importlib.invalidate_caches()
+        for name in _REQUIRED_SUBMODULES:
+            importlib.import_module(name)
+        _RELOAD_STATE.signature = signature
+
+
+_sync_local_package()
 
 from lc_qspr.analogues import (
     DESIGN_GOALS,
@@ -40,14 +104,6 @@ from lc_qspr.structures import (
     molecule_summary,
     structure_svg,
 )
-
-
-APP_DIR = Path(__file__).resolve().parent
-SOURCE_DIR = APP_DIR.parent / "src"
-# Streamlit watches imported modules outside the entry point's directory via PYTHONPATH.
-python_path = os.environ.get("PYTHONPATH", "")
-if str(SOURCE_DIR) not in python_path.split(os.pathsep):
-    os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, (str(SOURCE_DIR), python_path)))
 
 MODEL_DIR = Path(os.environ.get("LC_QSPR_MODEL_DIR", APP_DIR.parent / "models"))
 MIN_TRAINING_CN = 12

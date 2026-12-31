@@ -1,6 +1,7 @@
 from io import BytesIO
 import importlib.util
 from pathlib import Path
+import sys
 
 import pandas as pd
 import pytest
@@ -15,6 +16,28 @@ from lc_qspr.structures import (
     molecule_summary,
     structure_svg,
 )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _restore_lc_qspr_modules():
+    """Keep demo hot-reload tests from evicting modules referenced by other test files."""
+    saved = {
+        name: sys.modules[name]
+        for name in list(sys.modules)
+        if name == "lc_qspr"
+        or name.startswith("lc_qspr.")
+        or name == "_lc_qspr_reload_state"
+    }
+    yield
+    for name in [
+        key
+        for key in list(sys.modules)
+        if key == "lc_qspr"
+        or key.startswith("lc_qspr.")
+        or key == "_lc_qspr_reload_state"
+    ]:
+        sys.modules.pop(name, None)
+    sys.modules.update(saved)
 
 
 def test_sketch_input_keeps_stereochemistry_and_rejects_incomplete_structures():
@@ -438,3 +461,44 @@ def test_guided_edits_and_step_back_workflow():
     step_back.click().run()
     assert not app.exception and not app.error
     assert app.session_state["editor_seed"] == original_ref
+
+
+def test_stale_sys_modules_hot_reload_recovers_missing_package_symbols():
+    import sys
+    import types
+
+    pytest.importorskip("streamlit_ketcher_editor")
+    app_path = Path(__file__).resolve().parents[1] / "demo" / "streamlit_app.py"
+    saved = {
+        name: sys.modules[name]
+        for name in list(sys.modules)
+        if name == "lc_qspr"
+        or name.startswith("lc_qspr.")
+        or name == "_lc_qspr_reload_state"
+    }
+    try:
+        stale_phases = types.ModuleType("lc_qspr.phases")
+        stale_structures = types.ModuleType("lc_qspr.structures")
+        sys.modules["lc_qspr.phases"] = stale_phases
+        sys.modules["lc_qspr.structures"] = stale_structures
+        if "_lc_qspr_reload_state" in sys.modules:
+            sys.modules["_lc_qspr_reload_state"].signature = None
+
+        spec = importlib.util.spec_from_file_location("lc_qspr_demo_reload_check", app_path)
+        demo = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(demo)
+
+        assert callable(demo.extract_phase_bounds)
+        assert callable(demo.changed_substructure)
+        assert callable(sys.modules["lc_qspr.phases"].extract_phase_bounds)
+        assert callable(sys.modules["lc_qspr.structures"].changed_substructure)
+    finally:
+        for name in [
+            key
+            for key in list(sys.modules)
+            if key == "lc_qspr"
+            or key.startswith("lc_qspr.")
+            or key == "_lc_qspr_reload_state"
+        ]:
+            sys.modules.pop(name, None)
+        sys.modules.update(saved)
