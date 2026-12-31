@@ -1162,7 +1162,7 @@ def train_gnn_cross_validation(
 
 def predict_gnn_smiles(
     smiles: Sequence[str],
-    checkpoint: str | Path | GNN,
+    checkpoint: str | Path | nn.Module,
     *,
     phase_targets: Sequence[str] = tuple(f"{phase}type" for phase in CHIRAL_PHASE_TYPES),
     temperature_targets: Sequence[str] = TEMPERATURE_TARGETS,
@@ -1176,7 +1176,8 @@ def predict_gnn_smiles(
     device = torch.device(
         device or ("cuda" if torch.cuda.is_available() else "cpu")
     )
-    if isinstance(checkpoint, GNN):
+    # Check nn.Module rather than GNN so cached instances survive module reloads.
+    if isinstance(checkpoint, nn.Module):
         model = checkpoint.to(device)
     else:
         model = load_gnn(checkpoint, map_location=device).to(device)

@@ -315,3 +315,18 @@ def test_dataset_placeholder_mode_keeps_registered_widths():
     assert graph.x.shape[1] == gnn.FULL_NODE_FEATURE_WIDTH
     assert graph.edge_attr.shape[1] == gnn.FULL_EDGE_FEATURE_WIDTH
     assert not graph.x.any() and not graph.edge_attr.any()
+
+
+def test_cached_gnn_instance_survives_module_reload():
+    """Cached model instances must still work after the module is reloaded."""
+    import importlib
+    from pathlib import Path
+
+    cached_model = gnn.load_gnn(
+        Path("models/GATv2Conv_phase_temp_cv0.pt"), map_location="cpu"
+    ).eval()
+    reloaded = importlib.reload(gnn)
+    assert not isinstance(cached_model, reloaded.GNN)
+    prediction = reloaded.predict_gnn_smiles(["CCO"], cached_model, device="cpu")
+    assert len(prediction) == 1
+    assert prediction.loc[0, "predicted_phase_sequence"].startswith("Cr ")
