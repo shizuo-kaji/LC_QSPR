@@ -107,6 +107,7 @@ descriptor_names = model_descriptor_names()
 
 ## 5. Helper utilities used by the web app
 
-- `lc_qspr.phases`: `PHASE_INFO`, `extract_phase_probabilities`, `extract_phase_transitions`, `find_dual_positive_phases`, `prediction_warnings`, `format_phase_sequence`.
-- `lc_qspr.structures`: `molecule_from_smiles`, `molecule_summary`, `carbon_and_nitrogen_count`, `differs_only_in_stereochemistry`, `structure_svg`.
+- `lc_qspr.phases`: `PHASE_INFO`, `extract_phase_probabilities`, `extract_phase_bounds`, `extract_phase_transitions`, `find_dual_positive_phases`, `prediction_warnings`, `format_phase_sequence`.
+- `lc_qspr.structures`: `molecule_from_smiles`, `molecule_summary`, `carbon_and_nitrogen_count`, `differs_only_in_stereochemistry`, `changed_substructure`, `structure_svg`.
+- `lc_qspr.analogues`: `DESIGN_GOALS`, `EDIT_CATEGORIES`, `StructuralEdit`, `RankedEdit`, `propose_structural_edits`, `evaluate_and_rank_edits`, `summarise_goal_insight`.
 - `lc_qspr.batch`: `read_smiles_list`, `predict_smiles_list`.

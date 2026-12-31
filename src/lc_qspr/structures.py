@@ -4,7 +4,7 @@ from html import escape
 import re
 
 from rdkit import Chem, rdBase
-from rdkit.Chem import Descriptors, rdMolDescriptors
+from rdkit.Chem import Descriptors, rdFMCS, rdMolDescriptors
 from rdkit.Chem.Draw import rdMolDraw2D
 
 
@@ -63,13 +63,80 @@ def molecule_summary(molecule: Chem.Mol) -> dict[str, object]:
     }
 
 
-def structure_svg(molecule: Chem.Mol, width: int = 480, height: int = 136) -> str:
-    """Draw a 2D structure, including specified stereochemistry."""
+def changed_substructure(
+    molecule: Chem.Mol, reference: Chem.Mol
+) -> tuple[list[int], list[int]]:
+    """Return atom and bond indices in ``molecule`` that differ from ``reference``."""
+    if Chem.MolToSmiles(molecule) == Chem.MolToSmiles(reference):
+        return [], []
+    min_atoms = min(reference.GetNumAtoms(), molecule.GetNumAtoms())
+    if min_atoms < 4:
+        return [], []
+    mcs = rdFMCS.FindMCS(
+        [reference, molecule],
+        completeRingsOnly=True,
+        ringMatchesRingOnly=True,
+        timeout=1,
+    )
+    if (
+        mcs.canceled
+        or mcs.numAtoms < max(4, int(0.45 * min_atoms))
+        or mcs.numAtoms >= molecule.GetNumAtoms()
+    ):
+        return [], []
+    query = Chem.MolFromSmarts(mcs.smartsString)
+    if query is None:
+        return [], []
+    match = molecule.GetSubstructMatch(query)
+    if not match:
+        return [], []
+    matched = set(match)
+    highlight_atoms = [
+        index for index in range(molecule.GetNumAtoms()) if index not in matched
+    ]
+    highlight_bonds = [
+        bond.GetIdx()
+        for bond in molecule.GetBonds()
+        if bond.GetBeginAtomIdx() not in matched or bond.GetEndAtomIdx() not in matched
+    ]
+    return highlight_atoms, highlight_bonds
+
+
+def structure_svg(
+    molecule: Chem.Mol,
+    width: int = 480,
+    height: int = 136,
+    *,
+    reference: Chem.Mol | None = None,
+    highlight_atoms: list[int] | None = None,
+    highlight_bonds: list[int] | None = None,
+) -> str:
+    """Draw a 2D structure, optionally highlighting differences from ``reference``."""
     drawer = rdMolDraw2D.MolDraw2DSVG(width, height)
     options = drawer.drawOptions()
     options.padding = 0.08
     options.fixedBondLength = 30
     options.clearBackground = False
+    if highlight_atoms is not None or highlight_bonds is not None:
+        hl_atoms = list(highlight_atoms or ())
+        hl_bonds = list(highlight_bonds or ())
+    elif reference is not None:
+        hl_atoms, hl_bonds = changed_substructure(molecule, reference)
+    else:
+        hl_atoms, hl_bonds = [], []
+    if hl_atoms or hl_bonds:
+        colour = (0.78, 0.92, 0.88)
+        rdMolDraw2D.PrepareAndDrawMolecule(
+            drawer,
+            molecule,
+            highlightAtoms=hl_atoms,
+            highlightBonds=hl_bonds,
+            highlightAtomColors={index: colour for index in hl_atoms},
+            highlightBondColors={index: colour for index in hl_bonds},
+            highlightAtomRadii={index: 0.36 for index in hl_atoms},
+        )
+        drawer.FinishDrawing()
+        return drawer.GetDrawingText()
     rdMolDraw2D.PrepareAndDrawMolecule(drawer, molecule)
     drawer.FinishDrawing()
     return drawer.GetDrawingText()

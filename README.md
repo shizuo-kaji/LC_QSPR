@@ -4,7 +4,7 @@
 
 **[Open the interactive phase explorer](https://lc-qspr.streamlit.app/)**
 
-Start with 5CB or paste your own SMILES, choose **GATv2 GNN** or **CatBoost**, and edit an atom or side chain to compare predicted phase sequences, temperature bars and phase probabilities against the reference molecule. To screen a file, switch to **Batch predictions** and download the results as a CSV.
+Start with 5CB or paste your own SMILES, choose **GATv2 GNN** or **CatBoost**, and edit an atom or side chain—or pick from **Guided structural edits** ranked by your target property—to compare diff-highlighted structures, predicted phase sequences, temperature bars and phase probabilities against the reference molecule. To screen a file, switch to **Batch predictions** and download the results as a CSV.
 
 ![An editable cyanobiphenyl structure feeds either GATv2 GNN or CatBoost. The explorer compares the predicted phase sequence and temperature shifts with the reference molecule.](docs/phase-explorer.svg)
 

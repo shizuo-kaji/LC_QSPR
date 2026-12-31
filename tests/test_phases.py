@@ -1,6 +1,7 @@
 from lc_qspr.constants import CHIRAL_PHASE_TYPES
 from lc_qspr.phases import (
     PHASE_INFO,
+    extract_phase_bounds,
     extract_phase_probabilities,
     extract_phase_transitions,
     find_dual_positive_phases,
@@ -95,4 +96,25 @@ def test_extract_phase_probabilities_supports_catboost_and_gnn_columns():
     fallback_probs = extract_phase_probabilities(fallback_row)
     assert fallback_probs["N"] == 1.0
     assert fallback_probs["A"] == 0.0
+
+
+def test_extract_phase_bounds_covers_all_targets_and_chiral_sharing():
+    import math
+
+    row = {
+        "pred_Nm": 29.6,
+        "pred_Np": 43.2,
+        "pred_Am": 25.7,
+        "pred_Ap": 37.4,
+        "pred_Fm": 32.6,
+        "pred_Fp": 32.3,
+    }
+    bounds = extract_phase_bounds(row)
+    assert set(bounds) == set(CHIRAL_PHASE_TYPES)
+    assert bounds["N"] == (29.6, 43.2)
+    assert bounds["N*"] == (29.6, 43.2)
+    assert bounds["A"] == (25.7, 37.4)
+    assert bounds["F"] == (32.6, 32.3)
+    assert bounds["F*"] == (32.6, 32.3)
+    assert all(math.isnan(value) for value in bounds["BP"])
 

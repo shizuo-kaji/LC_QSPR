@@ -1,21 +1,30 @@
 .stMainBlockContainer {
-    max-width: 88rem;
-    padding: 3.1rem 2.25rem 3rem;
+    max-width: 90rem;
+    padding: 3.6rem 1.65rem 2.2rem;
 }
 
 .stMain h1 {
+    font-size: 1.75rem;
     letter-spacing: -0.04em;
-    line-height: 1.12;
-    margin-bottom: 0.15rem;
+    line-height: 1.1;
+    margin-bottom: 0.1rem;
+    padding-top: 0;
 }
 
 .st-key-smiles_form {
-    padding-block: 0.55rem 0.95rem;
-    border-bottom: 1px solid #cedcda;
+    padding-block: 0 0.35rem;
+    border-bottom: none;
 }
 
 .st-key-reference_input input {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+}
+
+.st-key-homologues button {
+    padding: 0.2rem 0.56rem;
+    min-height: 1.9rem;
+    font-size: 0.8rem;
 }
 
 /* Cards: keep overflow visible so hover tooltips are never clipped */
@@ -30,10 +39,232 @@
 .st-key-reference_prediction {
     background: var(--st-background-color);
     border-color: #cedcda;
+    padding: 0.72rem 0.85rem 0.65rem;
 }
 
 .st-key-edited_prediction {
     border-top: 3px solid #21746b;
+}
+
+/* Compact unified metric tiles inside the prediction card */
+.st-key-edited_prediction [data-testid="stMetric"] {
+    padding: 0.34rem 0.55rem;
+    border-radius: 0.42rem;
+    background: #f6faf9;
+    border: 1px solid #dfeae7;
+    gap: 0.05rem;
+}
+
+.st-key-edited_prediction [data-testid="stMetricLabel"] {
+    font-size: 0.72rem;
+    color: #546e72;
+    min-height: 0;
+}
+
+.st-key-edited_prediction [data-testid="stMetricLabel"] p {
+    font-size: 0.72rem;
+    margin: 0;
+}
+
+.st-key-edited_prediction [data-testid="stMetricValue"] {
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-key-edited_prediction [data-testid="stMetricDelta"] {
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.range-tile {
+    padding: 0.34rem 0.55rem;
+    border-radius: 0.42rem;
+    background: #f2f7f5;
+    border: 1px solid #dbe7e4;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.08rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.range-label {
+    font-size: 0.72rem;
+    color: #425d61;
+    line-height: 1.35;
+    min-height: 1.15rem;
+    white-space: nowrap;
+}
+
+.range-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #1f3c3e;
+}
+
+.range-delta {
+    font-size: 0.74rem;
+    color: #4c686b;
+}
+
+.diff-thumb-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #486367;
+    margin-bottom: 0.05rem;
+}
+
+.thumb-formula {
+    font-weight: 400;
+    color: #546e72;
+    margin-left: 0.25rem;
+}
+
+/* Aligned dual-track Edited / Ref comparison */
+.dual-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    margin: 0.2rem 0 0.25rem;
+}
+
+.dual-row {
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    align-items: start;
+    gap: 0.45rem;
+}
+
+.dual-body {
+    min-width: 0;
+}
+
+.track-tag {
+    display: inline-block;
+    text-align: center;
+    margin-top: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.14rem 0.28rem;
+    border-radius: 0.3rem;
+    letter-spacing: 0.01em;
+}
+
+.tag-edited {
+    color: #164d47;
+    background: #d8ede6;
+}
+
+.tag-ref {
+    color: #365054;
+    background: #e9f0ef;
+}
+
+/* Inline collapsible 17-phase probability & temperature breakdown */
+.phase-breakdown {
+    margin-top: 0.28rem;
+    padding-top: 0.34rem;
+    border-top: 1px solid #edf3f1;
+    overflow: visible;
+}
+
+.phase-breakdown-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.28rem 0.5rem;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.phase-breakdown-summary::-webkit-details-marker {
+    display: none;
+}
+
+.phase-breakdown-summary:focus-visible {
+    outline: 2px solid #21746b;
+    outline-offset: 2px;
+    border-radius: 0.4rem;
+}
+
+.phase-toggle-pill {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #164d47;
+    background: #e6f3ef;
+    border: 1px solid #bddcd4;
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.phase-breakdown-summary:hover .phase-toggle-pill {
+    background: #d6ece6;
+    border-color: #9ac9bd;
+}
+
+.phase-breakdown .toggle-open {
+    display: none;
+}
+
+.phase-breakdown[open] .toggle-closed {
+    display: none;
+}
+
+.phase-breakdown[open] .toggle-open {
+    display: inline;
+}
+
+/* Compact notable-phase chips strip */
+.top-probs-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.28rem 0.34rem;
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.top-prob-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.08rem 0.38rem 0.08rem 0.16rem;
+    border-radius: 999px;
+    background: #f5f9f8;
+    border: 1px solid #dde8e5;
+    color: #264044;
+    white-space: nowrap;
+}
+
+.top-prob-chip .phase {
+    font-size: 0.7rem;
+    padding: 0.02rem 0.32rem;
+}
+
+.top-prob-active {
+    border-color: #9ec9bf;
+    background: #eef7f5;
+}
+
+.top-prob-delta {
+    font-size: 0.68rem;
+}
+
+.top-prob-bounds {
+    font-size: 0.7rem;
+    color: #486367;
+    padding-left: 0.22rem;
+    border-left: 1px solid #d5e2df;
+    margin-left: 0.08rem;
 }
 
 .card-header {
@@ -41,12 +272,12 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.35rem 0.75rem;
-    margin-bottom: 0.15rem;
+    gap: 0.2rem 0.6rem;
+    margin-bottom: 0.1rem;
 }
 
 .card-title {
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--st-text-color);
 }
@@ -173,20 +404,20 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 0.32rem;
-    font-size: 0.94rem;
+    gap: 0.22rem 0.26rem;
+    font-size: 0.86rem;
     font-variant-numeric: tabular-nums;
-    line-height: 1.5;
-    padding: 0.35rem 0 0.25rem;
+    line-height: 1.35;
+    padding: 0.12rem 0 0.15rem;
 }
 
 .phase-group {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.32rem;
-    padding: 0.16rem 0.36rem;
+    gap: 0.24rem;
+    padding: 0.08rem 0.28rem;
     border: 1px solid #d5e2df;
-    border-radius: 0.4rem;
+    border-radius: 0.36rem;
     background: #f9fcfb;
 }
 
@@ -197,24 +428,34 @@
 
 .phase-group .temp {
     color: #314b4f;
-    font-size: 0.86rem;
+    font-size: 0.8rem;
     white-space: nowrap;
 }
 
 .phase-arrow {
     color: #546e72;
-    font-size: 0.9rem;
+    font-size: 0.82rem;
     user-select: none;
 }
 
 /* Shared-axis horizontal temperature bar */
 .temp-bar-wrap {
-    margin: 0.55rem 0 0.45rem;
+    margin: 0.32rem 0 0.22rem;
+}
+
+.temp-bar-compact {
+    margin: 0.25rem 0 0.08rem;
+}
+
+.temp-bar-note-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.18rem;
 }
 
 .temp-track {
     position: relative;
-    height: 0.82rem;
+    height: 0.68rem;
     border-radius: 999px;
     background: #edf3f1;
     border: 1px solid #d6e3e0;
@@ -430,15 +671,21 @@
     font-weight: 500;
 }
 
-/* 17-target phase probability table */
+/* 17-target phase probability and temperature table */
 .prob-table-wrap {
     overflow: visible;
+}
+
+.phase-breakdown .prob-table-wrap {
+    margin-top: 0.4rem;
+    padding-top: 0.3rem;
+    border-top: 1px dashed #dce7e4;
 }
 
 .prob-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.82rem;
+    font-size: 0.74rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -446,7 +693,7 @@
     text-align: left;
     font-weight: 600;
     color: #486367;
-    padding: 0.35rem 0.4rem;
+    padding: 0.24rem 0.26rem;
     border-bottom: 1px solid #cedcda;
     white-space: nowrap;
 }
@@ -457,13 +704,22 @@
 }
 
 .prob-table td {
-    padding: 0.28rem 0.4rem;
+    padding: 0.2rem 0.26rem;
     border-bottom: 1px solid #edf3f1;
     vertical-align: middle;
 }
 
 .prob-row-active {
-    background: #f4faf8;
+    background: #f1f9f7;
+}
+
+.prob-row-candidate {
+    background: #fafcfb;
+}
+
+.prob-row-muted td,
+.prob-row-muted .phase-short-name {
+    color: #546e72;
 }
 
 /* Flip tooltips upwards on the final rows so they never clip at the bottom. */
@@ -473,22 +729,45 @@
 }
 
 .prob-table .phase-col {
-    width: 3.1rem;
+    white-space: nowrap;
+    width: auto;
 }
 
-.prob-table .name-col {
-    white-space: nowrap;
+.prob-table .phase-col .phase {
+    font-size: 0.72rem;
+    padding: 0.02rem 0.32rem;
+    min-width: 1.65rem;
+    text-align: center;
+}
+
+.phase-short-name {
     color: #264044;
+    font-weight: 500;
+    margin-left: 0.24rem;
 }
 
 .prob-table .bar-col {
-    width: 32%;
-    min-width: 5.5rem;
+    width: 14%;
+    min-width: 2.8rem;
 }
 
 .prob-table .num-col {
     text-align: right;
     white-space: nowrap;
+}
+
+.prob-table .bound-col {
+    color: #2c474b;
+}
+
+.prob-row-muted .bound-col {
+    color: #546e72;
+}
+
+.bound-flag {
+    font-size: 0.68rem;
+    color: #6b4b17;
+    font-weight: 600;
 }
 
 .prob-table .status-col {
@@ -497,11 +776,22 @@
 }
 
 .prob-track {
+    position: relative;
     width: 100%;
-    height: 0.5rem;
+    height: 0.46rem;
     border-radius: 999px;
     background: #e9f0ee;
     overflow: hidden;
+}
+
+.prob-threshold {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(24, 58, 62, 0.34);
+    z-index: 1;
 }
 
 .prob-fill {
@@ -641,9 +931,201 @@
     color: #6b4b17;
 }
 
+/* Guided structural edits explorer */
+.st-key-design_goal button {
+    padding-inline: 0.58rem;
+    font-size: 0.8rem;
+}
+
+.st-key-design_category button {
+    padding-inline: 0.58rem;
+    font-size: 0.78rem;
+}
+
+.explorer-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.6rem;
+    margin: 0.35rem 0 0.08rem;
+}
+
+.explorer-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--st-text-color);
+}
+
+.explorer-sub {
+    font-size: 0.76rem;
+    color: #546e72;
+}
+
+.design-insight {
+    margin: 0.12rem 0 0.42rem;
+    padding: 0.38rem 0.65rem;
+    border-left: 3px solid #21746b;
+    border-radius: 0 0.38rem 0.38rem 0;
+    background: #eff6f4;
+    color: #1f3b3e;
+    font-size: 0.79rem;
+    line-height: 1.38;
+}
+
+[class*="st-key-edit_card_"],
+[class*="st-key-edit_card_"] > div {
+    overflow: visible;
+}
+
+[class*="st-key-edit_card_"] {
+    background: #ffffff;
+    border-color: #cedcda;
+    padding: 0.5rem 0.58rem 0.48rem;
+}
+
+[class*="st-key-edit_card_"] button {
+    min-height: 1.88rem;
+    padding: 0.18rem 0.5rem;
+    font-size: 0.78rem;
+}
+
+.edit-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.3rem;
+    margin-bottom: 0.14rem;
+}
+
+.edit-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #1c363a;
+    line-height: 1.24;
+}
+
+.region-pill {
+    flex-shrink: 0;
+    font-size: 0.64rem;
+    font-weight: 600;
+    padding: 0.08rem 0.36rem;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.region-chain {
+    color: #164d47;
+    background: #d8ede6;
+}
+
+.region-sub {
+    color: #1e4268;
+    background: #dce8f5;
+}
+
+.region-core {
+    color: #3f2869;
+    background: #e7def7;
+}
+
+.region-linker {
+    color: #5a3c12;
+    background: #f5e6c8;
+}
+
+.edit-meta-row {
+    margin-bottom: 0.2rem;
+}
+
+.phase-shift-pill {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.06rem 0.38rem;
+    border-radius: 999px;
+}
+
+.shift-gain {
+    color: #164d47;
+    background: #d8ede6;
+}
+
+.shift-keep {
+    color: #365054;
+    background: #e9f0ef;
+}
+
+.shift-shift {
+    color: #1e4268;
+    background: #dce8f5;
+}
+
+.shift-loss {
+    color: #8a3d14;
+    background: #fcebe2;
+}
+
+.shift-neutral {
+    color: #546e72;
+    background: #eef2f2;
+}
+
+.edit-deltas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.22rem;
+    margin-bottom: 0.14rem;
+}
+
+.delta-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.14rem 0.18rem;
+    border-radius: 0.32rem;
+    background: #f3f7f6;
+    border: 1px solid #d9e5e2;
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    color: #2c474b;
+    line-height: 1.25;
+}
+
+.chip-label {
+    font-size: 0.62rem;
+    color: #546e72;
+}
+
+.chip-pos {
+    background: #ebf6f3;
+    border-color: #b7ddd4;
+    color: #14534a;
+}
+
+.chip-neg {
+    background: #fcf1eb;
+    border-color: #e9c5b2;
+    color: #8d3f18;
+}
+
+.st-key-history_trail {
+    margin-top: 0.15rem;
+}
+
+.st-key-history_trail button {
+    padding: 0.15rem 0.5rem;
+    min-height: 1.75rem;
+    font-size: 0.75rem;
+}
+
 @media (max-width: 700px) {
     .stMainBlockContainer {
-        padding: 3rem 1rem 2rem;
+        padding: 2.6rem 1rem 2rem;
+    }
+
+    .dual-row {
+        grid-template-columns: 2.9rem 1fr;
+        gap: 0.3rem;
     }
 
     .summary-grid {

@@ -153,6 +153,23 @@ def extract_phase_probabilities(row: Mapping[str, object]) -> dict[str, float]:
     return probabilities
 
 
+def extract_phase_bounds(row: Mapping[str, object]) -> dict[str, tuple[float, float]]:
+    """Return predicted ``(lower, upper)`` temperature bounds in °C for all 17 phase targets.
+
+    Chiral targets (``N*``, ``C*``, ``E*``, ``F*``, ``I*``) share the temperature
+    bounds of their corresponding achiral base phase target.
+    """
+    bounds: dict[str, tuple[float, float]] = {}
+    for phase in CHIRAL_PHASE_TYPES:
+        base = phase.rstrip("*")
+        lower_raw = row.get(f"pred_{base}m")
+        upper_raw = row.get(f"pred_{base}p")
+        lower = float(lower_raw) if lower_raw is not None else float("nan")
+        upper = float(upper_raw) if upper_raw is not None else float("nan")
+        bounds[phase] = (lower, upper)
+    return bounds
+
+
 def extract_phase_transitions(row: Mapping[str, object]) -> list[tuple[float, str, float]]:
     """Return predicted ``(lower, label, upper)`` mesophase tuples sorted by upper bound.
 

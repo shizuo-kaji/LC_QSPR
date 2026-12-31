@@ -227,6 +227,14 @@ def test_html_helpers_escape_tooltips_clamp_bars_and_order_probabilities():
     is_left = float(bar_html.split('zone-isotropic" style="left:')[1].split("%")[0])
     assert is_left >= tm_width
 
+    compact_bar_html = demo.temperature_bar_html(
+        original, axis_min, axis_max, show_scale=False
+    )
+    assert "temp-ticks" not in compact_bar_html
+    assert "temp-legend" not in compact_bar_html
+    assert "temp-bar-note-row" in compact_bar_html
+    assert "Clearing &lt; melting" in compact_bar_html
+
     # Non-finite prediction values must not crash or format as phase badges.
     nan_summary = {
         **original,
@@ -248,6 +256,13 @@ def test_html_helpers_escape_tooltips_clamp_bars_and_order_probabilities():
     modified = {
         **original,
         "probabilities": modified_probs,
+        "phase_bounds": {
+            **{code: (10.0, 20.0) for code in CHIRAL_PHASE_TYPES},
+            "C": (18.0, 29.0),
+            "N": (20.0, 28.0),
+            "N*": (20.0, 28.0),
+            "F": (32.6, 32.3),
+        },
         "transitions": ((18.0, "C", 29.0), (20.0, "N", 28.0)),
         "active_phases": ("C", "N"),
         "dual_positives": ("N",),
@@ -257,7 +272,63 @@ def test_html_helpers_escape_tooltips_clamp_bars_and_order_probabilities():
     assert "pp<" in table_html
     assert "Also ≥ 50%" in table_html
     assert '<th class="num-col">Edited</th>' in table_html
+    assert "Low °C" in table_html
+    assert "High °C" in table_html
+    assert "prob-threshold" in table_html
+    assert "18.0" in table_html and "29.0" in table_html
+    assert '<span class="bound-flag">*</span>' in table_html
+    assert "⇄" in table_html
     assert "prob-row-last" in table_html
+    assert "prob-row-muted" in table_html
+
+    # Baseline table should avoid a duplicate probability column.
+    baseline_table_html = demo.phase_probability_table_html(original, original, False)
+    assert '<th class="num-col">Prob.</th>' in baseline_table_html
+    assert baseline_table_html.count(">Prob.<") == 1
+    assert '<th class="num-col">Edited</th>' not in baseline_table_html
+    # Low-probability bounds warning checks edited probability (not max with ref).
+    dropped_probs = dict(probs)
+    dropped_probs["N"] = 0.025
+    dropped = {
+        **original,
+        "probabilities": dropped_probs,
+        "phase_bounds": {**{c: (10.0, 20.0) for c in CHIRAL_PHASE_TYPES}, "N": (56.4, 74.3)},
+        "active_phases": (),
+        "transitions": (),
+    }
+    dropped_table = demo.phase_probability_table_html(original, dropped, True)
+    assert "Low-probability phase: bounds come from unconditional regression." in dropped_table
+
+    # Non-finite probabilities must remain visible when edited is finite and show N/A deltas.
+    nan_ref = {**original, "probabilities": {**probs, "N": float("nan")}}
+    finite_mod = {**original, "probabilities": {**probs, "N": 0.99, "A": 0.20, "B": 0.15}}
+    nan_strip = demo.top_probabilities_html(nan_ref, finite_mod, True)
+    assert ">N<" in nan_strip and "99%" in nan_strip
+    assert "+99.0" not in nan_strip
+    nan_table = demo.phase_probability_table_html(nan_ref, finite_mod, True)
+    assert "+99.0 pp" not in nan_table
+    assert ">N/A<" in nan_table
+
+    # Fallback lookup from transitions when phase_bounds is absent.
+    fallback_summary = {
+        **original,
+        "transitions": ((20.0, "N", 28.0),),
+        "active_phases": ("N",),
+    }
+    assert "20.0–28.0 °C" in demo.top_probabilities_html(fallback_summary, fallback_summary, False)
+
+    top_strip_html = demo.top_probabilities_html(original, modified, True)
+    assert "top-probs-strip" in top_strip_html
+    assert "top-prob-active" in top_strip_html
+    assert top_strip_html.index(">C<") < top_strip_html.index(">N<") < top_strip_html.index(">N*<")
+    assert "+90.0" in top_strip_html
+    assert "18.0–29.0 °C" in top_strip_html
+
+    breakdown_html = demo.phase_breakdown_html(original, modified, True)
+    assert '<details class="phase-breakdown">' in breakdown_html
+    assert "All 17 phases ▾" in breakdown_html
+    assert "Hide 17 phases ▴" in breakdown_html
+    assert "Low °C" in breakdown_html
 
     batch_df = pd.DataFrame([
         {"ID": "M1", "SMILES": "CCCCCc1ccc(-c2ccc(C#N)cc2)cc1", "predicted_phase_sequence": "Cr 28.29 29.64 N 43.23 43.24 is", "pred_Melting": 28.29, "pred_Clearing": 43.24, "model": "GATv2 GNN", "error": ""},
@@ -327,3 +398,43 @@ def test_sample_batch_workflow_and_upload_override():
     assert any("not comma-separated" in warn.value for warn in app.warning)
     app.file_uploader[0].set_value(("enc.csv", b"\xff\xfe", "text/csv")).run()
     assert any("UTF-8" in warn.value for warn in app.warning)
+
+
+def test_guided_edits_and_step_back_workflow():
+    pytest.importorskip("streamlit_ketcher_editor")
+    pytest.importorskip("torch_geometric")
+    from streamlit.testing.v1 import AppTest
+
+    app_path = Path(__file__).resolve().parents[1] / "demo" / "streamlit_app.py"
+    app = AppTest.from_file(app_path, default_timeout=60).run()
+    assert not app.exception and not app.error
+    assert len(app.metric) == 2
+
+    original_ref = app.session_state["reference"]
+    assert app.session_state["editor_seed"] == original_ref
+
+    # Design goal selector mounts after the header Prediction model control.
+    for goal in ("Raise Tc ↑", "Smectic ↑", "Widen range"):
+        app.get("button_group")[1].set_value(goal).run()
+        assert not app.exception and not app.error
+
+    apply_buttons = [button for button in app.button if button.label == "Apply edit"]
+    assert apply_buttons
+    apply_buttons[0].click().run()
+    assert not app.exception and not app.error
+    assert len(app.metric) == 2
+    assert app.session_state["reference"] == original_ref
+    assert app.session_state["editor_seed"] != original_ref
+    html_blocks = [str(block.value) for block in app.get("html")]
+    assert any("dual-row" in block for block in html_blocks)
+    assert any("top-probs-strip" in block for block in html_blocks)
+    assert any("phase-breakdown" in block for block in html_blocks)
+    assert any("Low °C" in block for block in html_blocks)
+    assert not any(
+        exp.label == "Phase probabilities across all 17 targets" for exp in app.expander
+    )
+
+    step_back = next(button for button in app.button if button.label == "Step back")
+    step_back.click().run()
+    assert not app.exception and not app.error
+    assert app.session_state["editor_seed"] == original_ref
