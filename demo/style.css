@@ -1118,6 +1118,106 @@
     font-size: 0.75rem;
 }
 
+/* Discreet academic citation & acknowledgment footer */
+.app-footer {
+    margin-top: 1.8rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid #e4ecea;
+    font-size: 0.74rem;
+    color: #546e72;
+}
+
+.app-footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.app-footer-bar::-webkit-details-marker {
+    display: none;
+}
+
+.app-footer-bar:focus-visible {
+    outline: 2px solid #21746b;
+    outline-offset: 2px;
+    border-radius: 0.35rem;
+}
+
+.footer-cite-toggle {
+    display: inline-block;
+    margin-left: 0.42rem;
+    padding: 0.08rem 0.44rem;
+    border-radius: 999px;
+    border: 1px solid #d5e2df;
+    background: #f5f9f8;
+    color: #365054;
+    font-size: 0.69rem;
+    font-weight: 600;
+}
+
+.app-footer-bar:hover .footer-cite-toggle {
+    background: #e9f2f0;
+    border-color: #b7d2cd;
+}
+
+.app-footer .cite-open {
+    display: none;
+}
+
+.app-footer[open] .cite-closed {
+    display: none;
+}
+
+.app-footer[open] .cite-open {
+    display: inline;
+}
+
+.app-footer-meta {
+    color: #60787c;
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.app-footer-body {
+    margin-top: 0.55rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.45rem;
+    background: #f8fbfa;
+    border: 1px solid #e1ebe8;
+    color: #2c474b;
+    line-height: 1.48;
+}
+
+.app-footer-list {
+    margin: 0 0 0.5rem;
+    padding-left: 1.15rem;
+}
+
+.app-footer-list li {
+    margin-bottom: 0.28rem;
+}
+
+.app-footer-body a {
+    color: #1a665e;
+    text-decoration: underline;
+}
+
+.app-footer-bibtex {
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.38rem;
+    background: #eff5f3;
+    border: 1px solid #d8e5e2;
+    font-size: 0.7rem;
+    line-height: 1.38;
+    overflow-x: auto;
+    color: #223b3e;
+}
+
 @media (max-width: 700px) {
     .stMainBlockContainer {
         padding: 2.6rem 1rem 2rem;

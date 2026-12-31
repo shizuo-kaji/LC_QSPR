@@ -1754,6 +1754,74 @@ def show_batch(model, revision):
         )
 
 
+def app_footer_html() -> str:
+    """Render a discreet academic citation and acknowledgment footer."""
+    bibtex = (
+        "@article{uchida2026extracting,\n"
+        "  title   = {Extracting the Physics of Liquid Crystalline Phase Transitions from a Predictive Machine-Learning Model: How Single-Molecule Structure Constrains Collective Phase Behavior},\n"
+        "  author  = {Yoshiaki Uchida and Shizuo Kaji and Naoto Nakano},\n"
+        "  journal = {The Journal of Physical Chemistry B},\n"
+        "  year    = {2026},\n"
+        "  note    = {In press},\n"
+        "}\n\n"
+        "@article{uchida2026systematic,\n"
+        "  title   = {Systematic Error Detection in the Database of Liquid Crystals ({LiqCryst}) Using Predictive Models},\n"
+        "  author  = {Yoshiaki Uchida and Shizuo Kaji and Naoto Nakano},\n"
+        "  journal = {Soft Matter},\n"
+        "  volume  = {22},\n"
+        "  number  = {23},\n"
+        "  pages   = {3989--3995},\n"
+        "  year    = {2026},\n"
+        "  doi     = {10.1039/D6SM00257A},\n"
+        "  url     = {https://doi.org/10.1039/D6SM00257A},\n"
+        "}\n\n"
+        "@article{kaji2024extracting,\n"
+        "  title   = {Extracting Knowledge from Predictive Machine Learning Models},\n"
+        "  author  = {Shizuo Kaji and Yoshiaki Uchida and Naoto Nakano},\n"
+        "  journal = {液晶 (Ekisho)},\n"
+        "  volume  = {28},\n"
+        "  number  = {4},\n"
+        "  pages   = {234--241},\n"
+        "  year    = {2024},\n"
+        "  url     = {https://iap-jp.org/jlcs/paper/Paper/detail?pdf=28-4_234.pdf&year=2024&month=10},\n"
+        "}"
+    )
+    return (
+        '<details class="app-footer">'
+        '<summary class="app-footer-bar">'
+        '<span class="app-footer-cite">'
+        "Cite: Uchida, Kaji &amp; Nakano, <em>J. Phys. Chem. B</em> (2026, in press) · "
+        "<em>Soft Matter</em> 22, 3989–3995 (2026)"
+        '<span class="footer-cite-toggle">'
+        '<span class="cite-closed">Citations &amp; BibTeX ▾</span>'
+        '<span class="cite-open">Hide citations ▴</span>'
+        "</span>"
+        "</span>"
+        '<span class="app-footer-meta">MIT Licence · Created with Gemini &amp; Codex</span>'
+        "</summary>"
+        '<div class="app-footer-body">'
+        '<ol class="app-footer-list">'
+        "<li><strong>Yoshiaki Uchida, Shizuo Kaji and Naoto Nakano</strong>, "
+        "<em>Extracting the Physics of Liquid Crystalline Phase Transitions from a Predictive "
+        "Machine-Learning Model: How Single-Molecule Structure Constrains Collective Phase Behavior</em>, "
+        "<strong>The Journal of Physical Chemistry B</strong>, 2026 (in press).</li>"
+        "<li><strong>Yoshiaki Uchida, Shizuo Kaji and Naoto Nakano</strong>, "
+        "<em>Systematic Error Detection in the Database of Liquid Crystals (LiqCryst) Using Predictive Models</em>, "
+        "<strong>Soft Matter</strong>, Vol. 22, Issue 23, pp. 3989–3995, 2026 "
+        '(<a href="https://doi.org/10.1039/D6SM00257A" target="_blank">doi:10.1039/D6SM00257A</a>).</li>'
+        "<li><strong>Shizuo Kaji, Yoshiaki Uchida and Naoto Nakano</strong>, "
+        "<em>Extracting Knowledge from Predictive Machine Learning Models</em> "
+        "(予測モデルが液晶相転移について教えること), "
+        "<strong>液晶 (Ekisho)</strong>, Vol. 28, No. 4, pp. 234–241, 2024 "
+        '(<a href="https://iap-jp.org/jlcs/paper/Paper/detail?pdf=28-4_234.pdf&amp;year=2024&amp;month=10" '
+        'target="_blank">JLCS Paper Award, Div. B</a>).</li>'
+        "</ol>"
+        f'<pre class="app-footer-bibtex"><code>{escape(bibtex)}</code></pre>'
+        "</div>"
+        "</details>"
+    )
+
+
 def main():
     st.set_page_config(page_title="LC-QSPR phase explorer", layout="wide")
     st.html(APP_DIR / "style.css")
@@ -1797,6 +1865,7 @@ def main():
         show_editor(model, revision)
     with batch:
         show_batch(model, revision)
+    st.html(app_footer_html())
 
 
 if __name__ == "__main__":

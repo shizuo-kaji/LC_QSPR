@@ -353,6 +353,12 @@ def test_html_helpers_escape_tooltips_clamp_bars_and_order_probabilities():
     assert "Hide 17 phases ▴" in breakdown_html
     assert "Low °C" in breakdown_html
 
+    footer_html = demo.app_footer_html()
+    assert "J. Phys. Chem. B" in footer_html
+    assert "10.1039/D6SM00257A" in footer_html
+    assert "@article{uchida2026extracting" in footer_html
+    assert "Created with Gemini &amp; Codex" in footer_html
+
     batch_df = pd.DataFrame([
         {"ID": "M1", "SMILES": "CCCCCc1ccc(-c2ccc(C#N)cc2)cc1", "predicted_phase_sequence": "Cr 28.29 29.64 N 43.23 43.24 is", "pred_Melting": 28.29, "pred_Clearing": 43.24, "model": "GATv2 GNN", "error": ""},
         {"ID": "N1", "SMILES": "CCO", "predicted_phase_sequence": "Cr 40.75 41.55 is", "pred_Melting": 40.75, "pred_Clearing": 41.55, "model": "GATv2 GNN", "error": ""},
@@ -453,6 +459,7 @@ def test_guided_edits_and_step_back_workflow():
     assert any("top-probs-strip" in block for block in html_blocks)
     assert any("phase-breakdown" in block for block in html_blocks)
     assert any("Low °C" in block for block in html_blocks)
+    assert any("app-footer" in block for block in html_blocks)
     assert not any(
         exp.label == "Phase probabilities across all 17 targets" for exp in app.expander
     )

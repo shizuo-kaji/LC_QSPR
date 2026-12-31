@@ -57,6 +57,10 @@ Accepted UTF-8 file formats (maximum size 2 MB):
 
 Select **Predict list** to run inference and **Download results (CSV)** to export a UTF-8 CSV (with BOM for spreadsheet compatibility). Duplicate canonical structures are predicted once for speed while every input row, identifier and row order is preserved. The summary strip reports the model, valid prediction count, number of predicted mesogens (valid rows with finite melting/clearing temperatures and at least one mesophase) and input errors.
 
+## Citation and acknowledgments
+
+A discreet footer at the bottom of the application lists the primary references (expandable via **Citations & BibTeX ▾** with copyable BibTeX entries) alongside the licence and a brief acknowledgment.
+
 ## Deployment on Streamlit Community Cloud
 
 Streamlit Community Cloud deploys `demo/streamlit_app.py` directly from the `main` branch using Python 3.14 and `demo/requirements.txt` (which installs CPU PyTorch on Linux and LC-QSPR in editable mode).
